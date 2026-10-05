@@ -921,7 +921,7 @@ useEffect(() => {
         return hay.toLowerCase().includes(q);
       })
       .sort((a, b) => (getSortDate(a) < getSortDate(b) ? 1 : -1));
-  }, [activeSection, query]);
+ }, [activeSection, query, dbRestaurants]);
 
   return (
     <div className="app">
