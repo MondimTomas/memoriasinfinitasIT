@@ -1,4 +1,6 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
+import { parsePlace, encodePlace } from "./mapLocations";
+const LocationPicker = lazy(() => import("./MemoryMap").then(m=>({default:m.LocationPicker})));
 import { supabase } from "./supabaseClient";
 import "./styles.css";
 
@@ -35,15 +37,13 @@ function isImage(file) {
 export default function Admin() {
   const [message, setMessage] = useState("");
   const [restaurants, setRestaurants] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [form, setForm] = useState(emptyForm);
   const [files, setFiles] = useState([]);
-
-  useEffect(() => {
-    loadRestaurants();
-  }, []);
+  const [coordinates,setCoordinates]=useState(null);
+  const [showPicker,setShowPicker]=useState(false);
 
   async function loadRestaurants() {
     setLoading(true);
@@ -64,6 +64,19 @@ export default function Admin() {
     setRestaurants(data || []);
   }
 
+  useEffect(() => {
+    let cancelled = false;
+    async function initialLoad() {
+      const { data, error } = await supabase.from("restaurants").select("*").order("date", { ascending: false });
+      if (cancelled) return;
+      setLoading(false);
+      if (error) setMessage(`Erro ao carregar reviews: ${error.message}`);
+      else setRestaurants(data || []);
+    }
+    initialLoad();
+    return () => { cancelled = true; };
+  }, []);
+
   function updateField(name, value) {
     setForm((prev) => ({ ...prev, [name]: value }));
   }
@@ -71,6 +84,8 @@ export default function Admin() {
   function resetForm() {
     setEditingId(null);
     setForm(emptyForm);
+    setCoordinates(null);
+    setShowPicker(false);
     setFiles([]);
     setMessage("");
   }
@@ -80,10 +95,12 @@ export default function Admin() {
     setMessage("");
     setFiles([]);
 
+    setCoordinates(parsePlace(restaurant.place).coordinates);
+    setShowPicker(false);
     setForm({
       title: restaurant.title || "",
       date: restaurant.date || "",
-      place: restaurant.place || "",
+      place: parsePlace(restaurant.place).place,
       description: restaurant.description || "",
       rating_tomas: toInputValue(restaurant.rating_tomas),
       rating_ines: toInputValue(restaurant.rating_ines),
@@ -148,7 +165,7 @@ export default function Admin() {
       const payload = {
         title: form.title.trim(),
         date: form.date || null,
-        place: form.place.trim() || null,
+        place: encodePlace(form.place, coordinates),
         description: form.description.trim() || null,
         rating_tomas: form.rating_tomas === "" ? null : Number(form.rating_tomas),
         rating_ines: form.rating_ines === "" ? null : Number(form.rating_ines),
@@ -257,6 +274,12 @@ export default function Admin() {
             />
           </label>
 
+          <div className="map-location-form">
+            <button type="button" className="tab" onClick={()=>setShowPicker(v=>!v)}>{showPicker?"Ocultar mapa":coordinates?"📍 Alterar localização":"📍 Escolher localização no mapa"}</button>
+            {coordinates && <span className="muted small">Localização marcada para esta review.</span>}
+            {showPicker && <Suspense fallback={<p>A carregar mapa…</p>}><LocationPicker coordinates={coordinates} onChange={setCoordinates} title={form.title} place={form.place}/></Suspense>}
+          </div>
+
           <label>
             Descrição
             <textarea
@@ -338,7 +361,7 @@ export default function Admin() {
                 <div>
                   <h3>{r.title}</h3>
                   <p className="muted small">
-                    {r.date || "Sem data"} {r.place ? `• ${r.place}` : ""}
+                    {r.date || "Sem data"} {parsePlace(r.place).place ? `• ${parsePlace(r.place).place}` : ""}
                   </p>
                   <p className="adminListDescription">
                     {r.description || "Sem descrição."}

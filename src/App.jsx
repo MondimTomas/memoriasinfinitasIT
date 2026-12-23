@@ -1,4 +1,6 @@
-import { useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
+import { parsePlace } from "./mapLocations";
+const MemoryMap = lazy(() => import("./MemoryMap"));
 import { supabase } from "./supabaseClient";
 import "./styles.css";
 
@@ -6,20 +8,6 @@ const SECTIONS = [
   { key: "gastronomia", label: "Gastronomia" },
   { key: "experiencias", label: "Experiências" },
 ];
-
-function restaurantRating(id, title, ratingTomas, ratingInes) {
-  return {
-    id,
-    section: "gastronomia",
-    title,
-    date: "",
-    place: title,
-    description: "Restaurante por detalhar.",
-    photos: [],
-    ratingTomas,
-    ratingInes,
-  };
-}
 
 // ✅ Fotos: coloca em /public/photos/*.jpg  -> usa "/photos/nome.jpg"
 // ✅ Vídeos: coloca em /public/videos/*.mp4 -> usa "/videos/nome.mp4"
@@ -856,6 +844,7 @@ function getSortDate(entry) {
 export default function App() {
   const [activeSection, setActiveSection] = useState("gastronomia");
   const [query, setQuery] = useState("");
+  const [showMap, setShowMap] = useState(false);
   const [open, setOpen] = useState(null);
 
   const [dbRestaurants, setDbRestaurants] = useState([]);
@@ -877,7 +866,8 @@ useEffect(() => {
       section: "gastronomia",
       title: r.title,
       date: r.date || "",
-      place: r.place || "",
+      place: parsePlace(r.place).place,
+      coordinates: parsePlace(r.place).coordinates,
       description: r.description || "",
       photos: r.photos || [],
       videos: r.videos || [],
@@ -891,10 +881,11 @@ useEffect(() => {
   loadRestaurants();
 }, []);
 
+  const allEntries = useMemo(() => [...dbRestaurants, ...ENTRIES], [dbRestaurants]);
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
 
-   return [...dbRestaurants, ...ENTRIES]
+   return allEntries
       .filter((e) => e.section === activeSection)
       .filter((e) => {
         if (!q) return true;
@@ -921,7 +912,7 @@ useEffect(() => {
         return hay.toLowerCase().includes(q);
       })
       .sort((a, b) => (getSortDate(a) < getSortDate(b) ? 1 : -1));
- }, [activeSection, query, dbRestaurants]);
+ }, [activeSection, query, allEntries]);
 
   return (
     <div className="app">
@@ -951,26 +942,27 @@ useEffect(() => {
             {SECTIONS.map((s) => (
               <button
                 key={s.key}
-                className={`tab ${activeSection === s.key ? "is-active" : ""}`}
-                onClick={() => setActiveSection(s.key)}
+                className={`tab ${!showMap && activeSection === s.key ? "is-active" : ""}`}
+                onClick={() => {setActiveSection(s.key);setShowMap(false);}}
                 role="tab"
-                aria-selected={activeSection === s.key}
+                aria-selected={!showMap && activeSection === s.key}
               >
                 {s.label}
               </button>
             ))}
+            <button type="button" role="tab" aria-selected={showMap} className={`tab map-toggle ${showMap ? "is-active" : ""}`} onClick={()=>setShowMap(true)}>🗺️ O nosso mapa</button>
           </div>
 
-          <input
+          {!showMap && <input
             className="search"
             placeholder="Pesquisar (ex.: Setúbal, ramen, praia)…"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             aria-label="Pesquisar memórias"
-          />
+          />}
         </section>
 
-        <section className="grid">
+        {showMap ? <Suspense fallback={<p className="muted">A carregar mapa…</p>}><MemoryMap entries={allEntries} onOpen={setOpen} onClose={()=>setShowMap(false)}/></Suspense> : <section className="grid">
           {filtered.map((e) => (
             <article
               key={e.id}
@@ -1038,7 +1030,7 @@ useEffect(() => {
               <p>Sem resultados nesta secção.</p>
             </div>
           ) : null}
-        </section>
+        </section>}
       </main>
 
       <footer className="footer">
