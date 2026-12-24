@@ -112,10 +112,9 @@ export default function Christmas() {
         <section className="xmas-card" key={step}>
           {stage.kind === "intro" && <>
             <div className="xmas-gift-art" aria-hidden="true"><div className="xmas-bow" /><div className="xmas-present"><i /></div><span className="xmas-sparkle one">✦</span><span className="xmas-sparkle two">✧</span></div>
-            <p className="xmas-kicker">UMA SURPRESA DO PAI NATAL</p>
-            <h1>Feliz Natal,<br /><em>meu amor.</em></h1>
-            <p className="xmas-copy">Este ano, tens três caixas à tua espera. Mas o Pai Natal decidiu que tens de provar que te lembras da nossa história antes de as abrir.</p>
-            <p className="xmas-copy">São quatro perguntas por caixa. Sem batotas! ❤️</p>
+            <h1>Feliz <em>Natalino</em></h1>
+            <p className="xmas-kicker">Quiz das prendas</p>
+            <p className="xmas-copy">Como sabes, tens três caixas natalinas à tua espera, mas primeiro tens que provar que as mereces.</p>
             <button type="button" className="xmas-primary" onClick={() => go(1)}>Começar a aventura <span>→</span></button>
           </>}
           {stage.kind === "question" && <>
