@@ -27,7 +27,7 @@ const boxes = [
   {
     title: "Mais perto, mesmo à distância",
     icon: "💌",
-    message: "Para te acompanhar mesmo quando não estou ao teu lado e para levares sempre um bocadinho de mim contigo. Amo-te, Inês.",
+    message: "Para te acompanhar mesmo quando não estou ao teu lado e para levares sempre um bocadinho de mim contigo. Amo-te.",
     questions: [
       ["Em que país tentámos mais vezes encontrar pulseiras a condizer?", ["França", "Turquia", "Islândia", "Itália"], 1],
       ["Qual foi o meu artista mais ouvido no Spotify?", ["The Weeknd", "Kanye West", "Travis Scott", "Drake"], 3],
@@ -135,7 +135,7 @@ export default function Christmas() {
             <h1>Caixa {stage.b + 1}<br/><em>desbloqueada!</em></h1>
             <p className="xmas-copy">{box.message}</p>
             <div className="xmas-open-note">Agora podes abrir a caixa {stage.b + 1}. ♥</div>
-            {stage.b < boxes.length - 1 ? <button type="button" className="xmas-primary" onClick={() => go(step + 1)}>Continuar para a caixa {stage.b + 2} <span>→</span></button> : <p className="xmas-finale">Feliz Natal, Inês!<br/><em>Que venham muitas mais memórias infinitas.</em><br/>Com amor, Tomás ❤️</p>}
+            {stage.b < boxes.length - 1 ? <button type="button" className="xmas-primary" onClick={() => go(step + 1)}>Continuar para a caixa {stage.b + 2} <span>→</span></button> : <p className="xmas-finale">Feliz Natal!<br/><em>Que venham muitas mais memórias infinitas.</em><br/>Com amor, Tomás ❤️</p>}
           </>}
         </section>
 
