@@ -3,12 +3,27 @@
     {
       "source": "/admin",
       "destination": "/"
+    },
+    {
+      "source": "/natal",
+      "destination": "/"
     }
   ],
   "crons": [
     {
       "path": "/api/keep-alive",
       "schedule": "0 9 * * *"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/natal",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
     }
   ]
 }
